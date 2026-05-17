@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 文案工具 - 智能创作助手</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            300: '#93c5fd',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900">
+    <div id="app">
+        <!-- Navigation -->
+        <nav class="sticky top-0 z-50 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between h-16">
+                    <div class="flex items-center">
+                        <button onclick="showPage('home')" class="flex items-center space-x-2 hover:opacity-80 transition-opacity">
+                            <svg class="h-8 w-8 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+                            </svg>
+                            <span class="text-xl font-bold text-gray-900 dark:text-white">AI 文案工具</span>
+                        </button>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <!-- Language selector -->
+                        <div class="relative">
+                            <button onclick="toggleLanguageDropdown()" class="flex items-center space-x-2 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 transition-colors">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064"></path>
+                                </svg>
+                                <span id="current-lang">中文</span>
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </button>
+                            <div id="lang-dropdown" class="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 hidden z-10">
+                                <button onclick="setLanguage('zh')" class="w-full text-left px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">中文</button>
+                                <button onclick="setLanguage('en')" class="w-full text-left px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">English</button>
+                            </div>
+                        </div>
+                        
+                        <button onclick="showPage('tool')" class="text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 font-medium" id="nav-tool">工具</button>
+                        <button onclick="showPage('pricing')" class="text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 font-medium" id="nav-pricing">价格</button>
+                        <button onclick="showPage('login')" class="text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 font-medium" id="nav-login">登录</button>
+                        <button onclick="showPage('register')" class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg font-medium transition-colors" id="nav-register">注册</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Home Page -->
+        <div id="page-home" class="page">
+            <section class="relative overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-primary-900 text-white">
+                <div class="absolute inset-0 bg-black/10"></div>
+                <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 md:py-32">
+                    <div class="text-center">
+                        <div class="flex items-center justify-center mb-6">
+                            <svg class="h-12 w-12 text-yellow-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+                            </svg>
+                        </div>
+                        <h1 class="text-4xl md:text-6xl font-extrabold mb-6" id="hero-title">让 AI 帮你写文案</h1>
+                        <p class="text-xl md:text-2xl text-primary-100 mb-8 max-w-3xl mx-auto" id="hero-subtitle">
+                            只需几秒，即可生成高质量的营销文案、产品描述、社交媒体内容
+                        </p>
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                            <button onclick="showPage('tool')" class="bg-white text-primary-700 hover:bg-primary-50 px-8 py-4 rounded-xl font-bold text-lg transition-colors shadow-lg" id="hero-cta-free">
+                                免费试用
+                            </button>
+                            <button onclick="showPage('pricing')" class="bg-transparent border-2 border-white text-white hover:bg-white/10 px-8 py-4 rounded-xl font-bold text-lg transition-colors" id="hero-cta-pricing">
+                                查看价格
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="py-20 bg-white dark:bg-gray-900">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <h2 class="text-3xl md:text-4xl font-bold text-center text-gray-900 dark:text-white mb-12" id="features-title">为什么选择我们</h2>
+                    <div class="grid md:grid-cols-3 gap-8">
+                        <div class="text-center p-8 rounded-2xl bg-gray-50 dark:bg-gray-800">
+                            <svg class="h-16 w-16 text-primary-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3" id="feature1-title">闪电速度</h3>
+                            <p class="text-gray-600 dark:text-gray-400" id="feature1-desc">几秒钟即可生成文案，无需等待</p>
+                        </div>
+                        <div class="text-center p-8 rounded-2xl bg-gray-50 dark:bg-gray-800">
+                            <svg class="h-16 w-16 text-primary-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3" id="feature2-title">节省时间</h3>
+                            <p class="text-gray-600 dark:text-gray-400" id="feature2-desc">90% 的文案工作由 AI 完成</p>
+                        </div>
+                        <div class="text-center p-8 rounded-2xl bg-gray-50 dark:bg-gray-800">
+                            <svg class="h-16 w-16 text-primary-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064"></path>
+                            </svg>
+                            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3" id="feature3-title">多种场景</h3>
+                            <p class="text-gray-600 dark:text-gray-400" id="feature3-desc">支持各类营销文案和产品描述</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="py-20 bg-gray-50 dark:bg-gray-800">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <h2 class="text-3xl md:text-4xl font-bold text-center text-gray-900 dark:text-white mb-4" id="pricing-preview-title">选择适合你的方案</h2>
+                    <p class="text-center text-gray-600 dark:text-gray-400 mb-12" id="pricing-preview-subtitle">灵活的价格方案，满足不同需求</p>
+                    <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                        <div class="p-8 rounded-2xl border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:border-primary-300 transition-all">
+                            <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2" id="plan-free-name">免费版</h3>
+                            <div class="flex items-baseline mb-6">
+                                <span class="text-4xl font-extrabold text-gray-900 dark:text-white">¥0</span>
+                                <span class="ml-2 text-gray-600 dark:text-gray-400" id="plan-free-period">/月</span>
+                            </div>
+                            <ul class="space-y-4 mb-8">
+                                <li class="flex items-center text-gray-700 dark:text-gray-300">
+                                    <svg class="h-5 w-5 text-primary-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    <span id="plan-free-feature1">每天 5 次生成</span>
+                                </li>
+                                <li class="flex items-center text-gray-700 dark:text-gray-300">
+                                    <svg class="h-5 w-5 text-primary-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    <span id="plan-free-feature2">基础文案模板</span>
+                                </li>
+                                <li class="flex items-center text-gray-700 dark:text-gray-300">
+                                    <svg class="h-5 w-5 text-primary-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    <span id="plan-free-feature3">保存历史记录</span>
+                                </li>
+                            </ul>
+                            <button onclick="showPage('tool')" class="block w-full text-center py-3 rounded-lg font-bold bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors" id="plan-free-cta">
+                                开始使用
+                            </button>
+                        </div>
+
+                        <div class="relative p-8 rounded-2xl border-2 border-primary-600 bg-white dark:bg-gray-900 shadow-xl scale-105">
+                            <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary-600 text-white px-4 py-1 rounded-full text-sm font-bold" id="plan-monthly-badge">推荐</div>
+                            <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2" id="plan-monthly-name">月付会员</h3>
+                            <div class="flex items-baseline mb-6">
+                                <span class="text-4xl font-extrabold text-gray-900 dark:text-white">¥19</span>
+                                <span class="ml-2 text-gray-600 dark:text-gray-400" id="plan-monthly-period">/月</span>
+                            </div>
+                            <ul class="space-y-4 mb-8">
+                                <li class="flex items-center text-gray-700 dark:text-gray-300">
+                                    <svg class="h-5 w-5 text-primary-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    <span id="plan-monthly-feature1">无限次生成</span>
+                                </li>
+                                <li class="flex items-center text-gray-700 dark:text-gray-300">
+                                    <svg class="h-5 w-5 text-primary-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    <span id="plan-monthly-feature2">全部文案模板</span>
+                                </li>
+                                <li class="flex items-center text-gray-700 dark:text-gray-300">
+                                    <svg class="h-5 w-5 text-primary-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    <span id="plan-monthly-feature3">暗色模式</span>
+                                </li>
+                            </ul>
+                            <button onclick="showPage('pricing')" class="block w-full text-center py-3 rounded-lg font-bold bg-primary-600 text-white hover:bg-primary-700 transition-colors" id="plan-monthly-cta">
+                                立即订阅
+                            </button>
+                        </div>
+
+                        <div class="p-8 rounded-2xl border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:border-primary-300 transition-all">
+                            <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2" id="plan-yearly-name">年付会员</h3>
+                            <div class="flex items-baseline mb-6">
+                                <span class="text-4xl font-extrabold text-gray-900 dark:text-white">¥99</span>
+                                <span class="ml-2 text-gray-600 dark:text-gray-400" id="plan-yearly-period">/年</span>
+                            </div>
+                            <ul class="space-y-4 mb-8">
+                                <li class="flex items-center text-gray-700 dark:text-gray-300">
+                                    <svg class="h-5 w-5 text-primary-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    <span id="plan-yearly-feature1">无限次生成</span>
+                                </li>
+                                <li class="flex items-center text-gray-700 dark:text-gray-300">
+                                    <svg class="h-5 w-5 text-primary-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    <span id="plan-yearly-feature2">全部文案模板</span>
+                                </li>
+                                <li class="flex items-center text-gray-700 dark:text-gray-300">
+                                    <svg class="h-5 w-5 text-primary-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    <span id="plan-yearly-feature3">节省 50%+</span>
+                                </li>
+                            </ul>
+                            <button onclick="showPage('pricing')" class="block w-full text-center py-3 rounded-lg font-bold bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors" id="plan-yearly-cta">
+                                立即订阅
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Tool Page -->
+        <div id="page-tool" class="page hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2" id="tool-title">AI 文案生成器</h1>
+                
+                <div class="mb-6 p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
+                    <p class="text-yellow-800 dark:text-yellow-200">
+                        <span id="tool-remaining-text">今日剩余：</span><span class="font-bold" id="tool-remaining-count">5</span><span id="tool-remaining-unit">次</span>
+                        <span id="login-prompt" class="ml-2">（登录后增加到10次）</span>
+                    </p>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" id="tool-prompt-label">
+                            描述你的需求
+                        </label>
+                        <textarea id="prompt" placeholder="例如：帮我写一段关于智能手表的产品描述，要突出健康监测和续航时间..."
+                            class="w-full h-64 p-4 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white resize-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"></textarea>
+                        <button onclick="generateText()" class="mt-4 w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-3 px-6 rounded-lg transition-colors flex items-center justify-center space-x-2" id="tool-generate-btn">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+                            </svg>
+                            <span id="tool-generate-text">生成文案</span>
+                        </button>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300" id="tool-result-label">
+                                生成结果
+                            </label>
+                            <button onclick="copyResult()" class="flex items-center space-x-1 text-primary-600 hover:text-primary-700 text-sm" id="tool-copy-btn">
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                                </svg>
+                                <span id="tool-copy-text">复制</span>
+                            </button>
+                        </div>
+                        <div id="result" class="w-full h-64 p-4 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white overflow-auto">
+                            结果将在这里显示...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pricing Page -->
+        <div id="page-pricing" class="page hidden">
+            <div class="py-20 bg-gray-50 dark:bg-gray-800">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-12">
+                        <h1 class="text-4xl font-extrabold text-gray-900 dark:text-white mb-4" id="pricing-page-title">简单透明的价格</h1>
+                        <p class="text-xl text-gray-600 dark:text-gray-400" id="pricing-page-subtitle">选择适合你的方案，随时可以升级或取消</p>
+                    </div>
+
+                    <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                        <div class="p-8 rounded-2xl border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:border-primary-300 transition-all">
+                            <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2" id="pricing-free-name">免费版</h3>
+                            <div class="flex items-baseline mb-6">
+                                <span class="text-5xl font-extrabold text-gray-900 dark:text-white">¥0</span>
+                                <span class="ml-2 text-gray-600 dark:text-gray-400" id="pricing-free-period">/月</span>
+                            </div>
+                            <ul class="space-y-4 mb-8">
+                                <li class="flex items-center text-gray-700 dark:text-gray-300">
+                                    <svg class="h-5 w-5 text-primary-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    <span id="pricing-free-feature1">每天 5 次生成</span>
+                                </li>
+                                <li class="flex items-center text-gray-700 dark:text-gray-300">
+                                    <svg class="h-5 w-5 text-primary-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    <span id="pricing-free-feature2">基础文案模板</span>
+                                </li>
+                            </ul>
+                            <button onclick="showPage('tool')" class="block w-full text-center py-3 rounded-lg font-bold bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors" id="pricing-free-cta">
+                                开始使用
+                            </button>
+                        </div>
+
+                        <div class="relative p-8 rounded-2xl border-2 border-primary-600 bg-white dark:bg-gray-900 shadow-xl scale-105">
+                            <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary-600 text-white px-4 py-1 rounded-full text-sm font-bold" id="pricing-monthly-badge">最受欢迎</div>
+                            <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2" id="pricing-monthly-name">月付会员</h3>
+                            <div class="flex items-baseline mb-6">
+                                <span class="text-5xl font-extrabold text-gray-900 dark:text-white">¥19</span>
+                                <span class="ml-2 text-gray-600 dark:text-gray-400" id="pricing-monthly-period">/月</span>
+                            </div>
+                            <ul class="space-y-4 mb-8">
+                                <li class="flex items-center text-gray-700 dark:text-gray-300">
+                                    <svg class="h-5 w-5 text-primary-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    <span id="pricing-monthly-feature1">无限次生成</span>
+                                </li>
+                                <li class="flex items-center text-gray-700 dark:text-gray-300">
+                                    <svg class="h-5 w-5 text-primary-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    <span id="pricing-monthly-feature2">全部文案模板</span>
+                                </li>
+                                <li class="flex items-center text-gray-700 dark:text-gray-300">
+                                    <svg class="h-5 w-5 text-primary-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    <span id="pricing-monthly-feature3">优先客服支持</span>
+                                </li>
+                            </ul>
+                            <button class="block w-full text-center py-3 rounded-lg font-bold bg-primary-600 text-white hover:bg-primary-700" id="pricing-monthly-stripe">
+                                Stripe 支付
+                            </button>
+                            <button class="block w-full text-center py-3 rounded-lg font-bold bg-blue-500 text-white hover:bg-blue-600 mt-3" id="pricing-monthly-alipay">
+                                支付宝支付
+                            </button>
+                        </div>
+
+                        <div class="p-8 rounded-2xl border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:border-primary-300 transition-all">
+                            <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2" id="pricing-yearly-name">年付会员</h3>
+                            <div class="flex items-baseline mb-6">
+                                <span class="text-5xl font-extrabold text-gray-900 dark:text-white">¥99</span>
+                                <span class="ml-2 text-gray-600 dark:text-gray-400" id="pricing-yearly-period">/年</span>
+                            </div>
+                            <ul class="space-y-4 mb-8">
+                                <li class="flex items-center text-gray-700 dark:text-gray-300">
+                                    <svg class="h-5 w-5 text-primary-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    <span id="pricing-yearly-feature1">无限次生成</span>
+                                </li>
+                                <li class="flex items-center text-gray-700 dark:text-gray-300">
+                                    <svg class="h-5 w-5 text-primary-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    <span id="pricing-yearly-feature2">节省 50%+</span>
+                                </li>
+                            </ul>
+                            <button class="block w-full text-center py-3 rounded-lg font-bold bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600" id="pricing-yearly-stripe">
+                                Stripe 支付
+                            </button>
+                            <button class="block w-full text-center py-3 rounded-lg font-bold bg-blue-500 text-white hover:bg-blue-600 mt-3" id="pricing-yearly-alipay">
+                                支付宝支付
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Login Page -->
+        <div id="page-login" class="page hidden">
+            <div class="min-h-[calc(100vh-64px)] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-gray-800">
+                <div class="max-w-md w-full space-y-8 bg-white dark:bg-gray-900 p-8 rounded-2xl shadow-lg">
+                    <div class="text-center">
+                        <div class="mx-auto h-12 w-12 flex items-center justify-center bg-primary-100 dark:bg-primary-900/30 rounded-full">
+                            <svg class="h-6 w-6 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
+                            </svg>
+                        </div>
+                        <h2 class="mt-6 text-3xl font-extrabold text-gray-900 dark:text-white" id="login-title">登录你的账户</h2>
+                        <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+                            <span id="login-hint">还没有账户？</span>
+                            <button onclick="showPage('register')" class="font-medium text-primary-600 hover:text-primary-500" id="login-register-cta">立即注册</button>
+                        </p>
+                    </div>
+                    <form class="mt-8 space-y-6">
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300" id="login-email-label">邮箱地址</label>
+                            <input id="email" type="email" required class="mt-1 block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500" placeholder="you@example.com">
+                        </div>
+                        <div>
+                            <label for="password" class="block text-sm font-medium text-gray-700 dark:text-gray-300" id="login-password-label">密码</label>
+                            <input id="password" type="password" required class="mt-1 block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500" placeholder="••••••••">
+                        </div>
+                        <button type="button" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg text-white font-medium bg-primary-600 hover:bg-primary-700" id="login-submit">
+                            登录
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Register Page -->
+        <div id="page-register" class="page hidden">
+            <div class="min-h-[calc(100vh-64px)] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-gray-800">
+                <div class="max-w-md w-full space-y-8 bg-white dark:bg-gray-900 p-8 rounded-2xl shadow-lg">
+                    <div class="text-center">
+                        <div class="mx-auto h-12 w-12 flex items-center justify-center bg-primary-100 dark:bg-primary-900/30 rounded-full">
+                            <svg class="h-6 w-6 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
+                            </svg>
+                        </div>
+                        <h2 class="mt-6 text-3xl font-extrabold text-gray-900 dark:text-white" id="register-title">创建账户</h2>
+                        <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+                            <span id="register-hint">已有账户？</span>
+                            <button onclick="showPage('login')" class="font-medium text-primary-600 hover:text-primary-500" id="register-login-cta">立即登录</button>
+                        </p>
+                    </div>
+                    <form class="mt-8 space-y-6">
+                        <div>
+                            <label for="reg-name" class="block text-sm font-medium text-gray-700 dark:text-gray-300" id="register-name-label">昵称</label>
+                            <input id="reg-name" type="text" class="mt-1 block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500" placeholder="你的昵称">
+                        </div>
+                        <div>
+                            <label for="reg-email" class="block text-sm font-medium text-gray-700 dark:text-gray-300" id="register-email-label">邮箱地址</label>
+                            <input id="reg-email" type="email" required class="mt-1 block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500" placeholder="you@example.com">
+                        </div>
+                        <div>
+                            <label for="reg-password" class="block text-sm font-medium text-gray-700 dark:text-gray-300" id="register-password-label">密码</label>
+                            <input id="reg-password" type="password" required class="mt-1 block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500" placeholder="••••••••">
+                        </div>
+                        <button type="button" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg text-white font-medium bg-primary-600 hover:bg-primary-700" id="register-submit">
+                            注册
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const translations = {
+            zh: {
+                'nav-title': 'AI 文案工具',
+                'nav-tool': '工具',
+                'nav-pricing': '价格',
+                'nav-login': '登录',
+                'nav-register': '注册',
+                'hero-title': '让 AI 帮你写文案',
+                'hero-subtitle': '只需几秒，即可生成高质量的营销文案、产品描述、社交媒体内容',
+                'hero-cta-free': '免费试用',
+                'hero-cta-pricing': '查看价格',
+                'features-title': '为什么选择我们',
+                'feature1-title': '闪电速度',
+                'feature1-desc': '几秒钟即可生成文案，无需等待',
+                'feature2-title': '节省时间',
+                'feature2-desc': '90% 的文案工作由 AI 完成',
+                'feature3-title': '多种场景',
+                'feature3-desc': '支持各类营销文案和产品描述',
+                'pricing-preview-title': '选择适合你的方案',
+                'pricing-preview-subtitle': '灵活的价格方案，满足不同需求',
+                'plan-free-name': '免费版',
+                'plan-free-period': '/月',
+                'plan-free-feature1': '每天 5 次生成',
+                'plan-free-feature2': '基础文案模板',
+                'plan-free-feature3': '保存历史记录',
+                'plan-free-cta': '开始使用',
+                'plan-monthly-badge': '推荐',
+                'plan-monthly-name': '月付会员',
+                'plan-monthly-period': '/月',
+                'plan-monthly-feature1': '无限次生成',
+                'plan-monthly-feature2': '全部文案模板',
+                'plan-monthly-feature3': '暗色模式',
+                'plan-monthly-cta': '立即订阅',
+                'plan-yearly-name': '年付会员',
+                'plan-yearly-period': '/年',
+                'plan-yearly-feature1': '无限次生成',
+                'plan-yearly-feature2': '全部文案模板',
+                'plan-yearly-feature3': '节省 50%+',
+                'plan-yearly-cta': '立即订阅',
+                'tool-title': 'AI 文案生成器',
+                'tool-usage-info': '今日剩余：',
+                'tool-remaining-count': '5',
+                'tool-remaining-unit': '次',
+                'tool-prompt-label': '描述你的需求',
+                'tool-prompt-placeholder': '例如：帮我写一段关于智能手表的产品描述，要突出健康监测和续航时间...',
+                'tool-generate-text': '生成文案',
+                'tool-result-label': '生成结果',
+                'tool-copy-text': '复制',
+                'tool-result-placeholder': '结果将在这里显示...',
+                'pricing-page-title': '简单透明的价格',
+                'pricing-page-subtitle': '选择适合你的方案，随时可以升级或取消',
+                'pricing-free-name': '免费版',
+                'pricing-free-period': '/月',
+                'pricing-free-feature1': '每天 5 次生成',
+                'pricing-free-feature2': '基础文案模板',
+                'pricing-free-cta': '开始使用',
+                'pricing-monthly-badge': '最受欢迎',
+                'pricing-monthly-name': '月付会员',
+                'pricing-monthly-period': '/月',
+                'pricing-monthly-feature1': '无限次生成',
+                'pricing-monthly-feature2': '全部文案模板',
+                'pricing-monthly-feature3': '优先客服支持',
+                'pricing-monthly-stripe': 'Stripe 支付',
+                'pricing-monthly-alipay': '支付宝支付',
+                'pricing-yearly-name': '年付会员',
+                'pricing-yearly-period': '/年',
+                'pricing-yearly-feature1': '无限次生成',
+                'pricing-yearly-feature2': '节省 50%+',
+                'pricing-yearly-stripe': 'Stripe 支付',
+                'pricing-yearly-alipay': '支付宝支付',
+                'login-title': '登录你的账户',
+                'login-no-account': '还没有账户？',
+                'login-register-cta': '立即注册',
+                'login-email-label': '邮箱地址',
+                'login-password-label': '密码',
+                'login-submit': '登录',
+                'register-title': '创建账户',
+                'register-has-account': '已有账户？',
+                'register-login-cta': '立即登录',
+                'register-name-label': '昵称',
+                'register-name-placeholder': '你的昵称',
+                'register-email-label': '邮箱地址',
+                'register-password-label': '密码',
+                'register-submit': '注册'
+            },
+            en: {
+                'nav-title': 'AI Copywriting Tool',
+                'nav-tool': 'Tool',
+                'nav-pricing': 'Pricing',
+                'nav-login': 'Login',
+                'nav-register': 'Register',
+                'hero-title': 'Let AI Write for You',
+                'hero-subtitle': 'Generate high-quality marketing copy, product descriptions, and social media content in seconds',
+                'hero-cta-free': 'Free Trial',
+                'hero-cta-pricing': 'View Pricing',
+                'features-title': 'Why Choose Us',
+                'feature1-title': 'Lightning Fast',
+                'feature1-desc': 'Generate copy in seconds, no waiting',
+                'feature2-title': 'Save Time',
+                'feature2-desc': '90% of copywriting done by AI',
+                'feature3-title': 'Versatile',
+                'feature3-desc': 'Supports all types of marketing copy',
+                'pricing-preview-title': 'Choose Your Plan',
+                'pricing-preview-subtitle': 'Flexible pricing to fit your needs',
+                'plan-free-name': 'Free',
+                'plan-free-period': '/month',
+                'plan-free-feature1': '5 generations/day',
+                'plan-free-feature2': 'Basic templates',
+                'plan-free-feature3': 'History saved',
+                'plan-free-cta': 'Get Started',
+                'plan-monthly-badge': 'Popular',
+                'plan-monthly-name': 'Monthly',
+                'plan-monthly-period': '/month',
+                'plan-monthly-feature1': 'Unlimited generations',
+                'plan-monthly-feature2': 'All templates',
+                'plan-monthly-feature3': 'Dark mode',
+                'plan-monthly-cta': 'Subscribe Now',
+                'plan-yearly-name': 'Yearly',
+                'plan-yearly-period': '/year',
+                'plan-yearly-feature1': 'Unlimited generations',
+                'plan-yearly-feature2': 'All templates',
+                'plan-yearly-feature3': 'Save 50%+',
+                'plan-yearly-cta': 'Subscribe Now',
+                'tool-title': 'AI Copy Generator',
+                'tool-usage-info': 'Remaining today:',
+                'tool-remaining-count': '5',
+                'tool-remaining-unit': '',
+                'tool-prompt-label': 'Describe your needs',
+                'tool-prompt-placeholder': 'e.g.: Write a product description for a smartwatch focusing on health monitoring and battery life...',
+                'tool-generate-text': 'Generate Copy',
+                'tool-result-label': 'Results',
+                'tool-copy-text': 'Copy',
+                'tool-result-placeholder': 'Results will appear here...',
+                'pricing-page-title': 'Simple Transparent Pricing',
+                'pricing-page-subtitle': 'Choose the plan that fits you, upgrade or cancel anytime',
+                'pricing-free-name': 'Free',
+                'pricing-free-period': '/month',
+                'pricing-free-feature1': '5 generations/day',
+                'pricing-free-feature2': 'Basic templates',
+                'pricing-free-cta': 'Get Started',
+                'pricing-monthly-badge': 'Most Popular',
+                'pricing-monthly-name': 'Monthly',
+                'pricing-monthly-period': '/month',
+                'pricing-monthly-feature1': 'Unlimited generations',
+                'pricing-monthly-feature2': 'All templates',
+                'pricing-monthly-feature3': 'Priority support',
+                'pricing-monthly-stripe': 'Pay with Stripe',
+                'pricing-monthly-alipay': 'Pay with Alipay',
+                'pricing-yearly-name': 'Yearly',
+                'pricing-yearly-period': '/year',
+                'pricing-yearly-feature1': 'Unlimited generations',
+                'pricing-yearly-feature2': 'Save 50%+',
+                'pricing-yearly-stripe': 'Pay with Stripe',
+                'pricing-yearly-alipay': 'Pay with Alipay',
+                'login-title': 'Login to Your Account',
+                'login-hint': "Don't have an account?",
+                'login-register-cta': 'Register now',
+                'login-email-label': 'Email address',
+                'login-password-label': 'Password',
+                'login-submit': 'Login',
+                'register-title': 'Create Account',
+                'register-hint': 'Already have an account?',
+                'register-login-cta': 'Login now',
+                'register-name-label': 'Nickname',
+                'register-name-placeholder': 'Your nickname',
+                'register-email-label': 'Email address',
+                'register-password-label': 'Password',
+                'register-submit': 'Register'
+            }
+        };
+
+        let currentLang = 'zh';
+        let remainingCount = 5;
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            const langText = lang === 'zh' ? '中文' : 'English';
+            document.getElementById('current-lang').textContent = langText;
+            document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+            document.title = lang === 'zh' ? 'AI 文案工具 - 智能创作助手' : 'AI Copywriting Tool - Smart Writing Assistant';
+
+            for (const [key, value] of Object.entries(translations[lang])) {
+                const el = document.getElementById(key);
+                if (el) {
+                    if (el.tagName === 'INPUT' && el.type !== 'button') {
+                        el.placeholder = value;
+                    } else {
+                        el.textContent = value;
+                    }
+                }
+            }
+
+            const resultDiv = document.getElementById('result');
+            if (resultDiv && resultDiv.textContent.includes('结果将在这里显示...')) {
+                resultDiv.textContent = translations[lang]['tool-result-placeholder'];
+            }
+
+            toggleLanguageDropdown();
+        }
+
+        function toggleLanguageDropdown() {
+            const dropdown = document.getElementById('lang-dropdown');
+            dropdown.classList.toggle('hidden');
+        }
+
+        function showPage(pageName) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.add('hidden');
+            });
+            document.getElementById('page-' + pageName).classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        function updateRemainingCount(count) {
+            remainingCount = count;
+            document.getElementById('tool-remaining-count').textContent = count;
+        }
+
+        function generateText() {
+            const prompt = document.getElementById('prompt').value;
+            const resultDiv = document.getElementById('result');
+
+            if (!prompt.trim()) {
+                alert(currentLang === 'zh' ? '请输入文案需求' : 'Please enter your requirements');
+                return;
+            }
+
+            resultDiv.innerHTML = '<div class="flex flex-col items-center justify-center h-full space-y-2"><svg class="animate-spin h-8 w-8 text-primary-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg><span class="text-gray-500">' + (currentLang === 'zh' ? 'AI 正在创作中...' : 'AI is creating...') + '</span></div>';
+
+            setTimeout(() => {
+                const sampleResults = {
+                    zh: [
+                        "【智能手表产品描述】\n\n探索科技与时尚的完美融合——这款智能手表不仅是时间的守护者，更是您健康生活的贴心伙伴。\n\n✨ 核心亮点：\n• 7天超长续航，告别频繁充电烦恼\n• 24小时心率监测，守护每一次心跳\n• 睡眠质量分析，助您拥有精致睡眠\n• 50米防水，无惧风雨侵袭\n\n无论是商务精英还是运动达人，这款智能手表都能成为您手腕上最闪耀的焦点，让科技赋能生活，让每一次抬腕都充满期待。",
+
+                        "【营销文案】\n\n🎯 限时优惠 | 智能手表特惠专场\n\n原价 ¥1999，现在仅需 ¥1299！\n\n▸ 智能生活，从手腕开始\n▸ 健康管理，触手可及\n▸ 时尚与科技的完美结合\n\n立即购买，享受科技带来的无限可能！",
+
+                        "【社交媒体文案】\n\n⏰ 新的一天，从查看手表开始\n\n我的新宠 ✨ 智能手表\n• 续航能力 Max，一周充一次电就够了\n• 健康数据一目了然\n• 各种表盘随意切换，每天都是新感觉\n\n你们有用智能手表吗？推荐品牌？🙋‍♀️"
+                    ],
+                    en: [
+                        "【Smart Watch Product Description】\n\nExplore the perfect fusion of technology and fashion - this smartwatch is not just a timekeeper, but your trusted health companion.\n\n✨ Key Highlights:\n• 7-day battery life, goodbye to frequent charging\n• 24-hour heart rate monitoring\n• Sleep quality analysis\n• 50m water resistance\n\nWhether you're a business professional or fitness enthusiast, this smartwatch will be the shining star on your wrist. Let technology empower your life!",
+
+                        "【Marketing Copy】\n\n🎯 Limited Time Offer | Smart Watch Special\n\nOriginal price $299, now only $189!\n\n▸ Smart living starts from your wrist\n▸ Health management at your fingertips\n▸ Perfect blend of style and technology\n\nBuy now and enjoy the possibilities!",
+
+                        "【Social Media Post】\n\n⏰ New day, starts with checking my watch\n\nMy new favorite ✨ Smartwatch\n• Amazing battery life, once a week is enough\n• Health data at a glance\n• So many watch faces to choose from\n\nDo you use a smartwatch? Any recommendations? 🙋‍♀️"
+                    ]
+                };
+
+                const results = sampleResults[currentLang];
+                const randomResult = results[Math.floor(Math.random() * results.length)];
+                resultDiv.textContent = randomResult;
+            }, 1500);
+        }
+
+        function copyResult() {
+            const result = document.getElementById('result').textContent;
+            if (result && result !== translations[currentLang]['tool-result-placeholder']) {
+                navigator.clipboard.writeText(result);
+                alert(currentLang === 'zh' ? '已复制到剪贴板' : 'Copied to clipboard');
+            }
+        }
+
+        document.addEventListener('click', (e) => {
+            const dropdown = document.getElementById('lang-dropdown');
+            const button = e.target.closest('.relative');
+            if (!button && !dropdown.classList.contains('hidden')) {
+                dropdown.classList.add('hidden');
+            }
+        });
+
+        showPage('home');
+    </script>
+</body>
+</html>
