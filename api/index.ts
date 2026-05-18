@@ -1,16 +1,10 @@
 import express from 'express';
 import cors from 'cors';
-import { config } from 'dotenv';
 import OpenAI from 'openai';
 import Stripe from 'stripe';
 
-// 加载环境变量
-config();
-
 const app = express();
-const PORT = process.env.PORT || 3001;
 
-// 配置 CORS
 app.use(cors({
   origin: [
     'http://localhost:5173',
@@ -21,7 +15,6 @@ app.use(cors({
   credentials: true,
 }));
 
-// 解析 JSON（Webhook 需要 raw body）
 app.use((req, res, next) => {
   if (req.originalUrl === '/api/stripe/webhook') {
     next();
@@ -30,36 +23,27 @@ app.use((req, res, next) => {
   }
 });
 
-// Stripe 配置
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '', {
-  apiVersion: '2025-02-24.acacia',
-});
-
-// 火山方舟配置
 const volcConfig = {
   apiKey: process.env.VOLC_API_KEY,
   baseURL: process.env.VOLC_BASE_URL || 'https://ark.cn-beijing.volces.com/api/v3',
   model: process.env.VOLC_MODEL || '',
 };
 
-// 检查是否配置了火山方舟
-if (volcConfig.apiKey) {
-  console.log('📡 使用火山方舟 AI');
-  console.log('   接入点:', volcConfig.model);
-  console.log('   Base URL:', volcConfig.baseURL);
-  console.log('   使用 OpenAI 兼容接口...');
-} else {
-  console.log('⚠️  未配置火山方舟 API Key，将使用模拟模式');
+let stripeInstance: Stripe | null = null;
+function getStripe(): Stripe | null {
+  if (!process.env.STRIPE_SECRET_KEY) return null;
+  if (!stripeInstance) {
+    try {
+      stripeInstance = new Stripe(process.env.STRIPE_SECRET_KEY, {
+        apiVersion: '2024-12-18.acacia',
+      });
+    } catch {
+      return null;
+    }
+  }
+  return stripeInstance;
 }
 
-// 检查是否配置了 Stripe
-if (process.env.STRIPE_SECRET_KEY) {
-  console.log('💳 Stripe 已配置');
-} else {
-  console.log('⚠️  未配置 Stripe，支付功能不可用');
-}
-
-// 生成文案端点
 app.post('/api/generate', async (req, res) => {
   try {
     const { prompt } = req.body;
@@ -69,35 +53,28 @@ app.post('/api/generate', async (req, res) => {
     }
 
     let result: string;
-    
+
     if (volcConfig.apiKey && volcConfig.model) {
-      console.log('🤖 使用火山方舟 AI 生成...');
       result = await generateWithVolc(prompt);
-      console.log('✅ AI 生成成功');
     } else {
-      console.log('📝 使用模拟内容...');
       result = generateDemoContent(prompt);
     }
 
     res.json({ text: result });
   } catch (error) {
-    console.error('❌ Generate error:', error);
+    console.error('Generate error:', error);
     res.status(500).json({ error: 'Failed to generate copy' });
   }
 });
 
-// 创建 Stripe Checkout Session
 app.post('/api/stripe/create-checkout-session', async (req, res) => {
   try {
-    const { plan } = req.body;
-    
-    if (!process.env.STRIPE_SECRET_KEY) {
+    const stripe = getStripe();
+    if (!stripe) {
       return res.status(500).json({ error: 'Stripe not configured' });
     }
 
-    const priceId = plan === 'yearly' 
-      ? process.env.STRIPE_PRICE_YEARLY
-      : process.env.STRIPE_PRICE_MONTHLY;
+    const { plan } = req.body;
 
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
@@ -115,49 +92,47 @@ app.post('/api/stripe/create-checkout-session', async (req, res) => {
           quantity: 1,
         },
       ],
-      success_url: `${process.env.FRONTEND_URL}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${process.env.FRONTEND_URL}/pricing`,
+      success_url: `${process.env.FRONTEND_URL || ''}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${process.env.FRONTEND_URL || ''}/pricing`,
     });
 
     res.json({ url: session.url });
   } catch (error: any) {
-    console.error('❌ Stripe error:', error);
+    console.error('Stripe error:', error);
     res.status(500).json({ error: error.message });
   }
 });
 
-// Stripe Webhook
 app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), async (req, res) => {
+  const stripe = getStripe();
+  if (!stripe) {
+    return res.status(500).send('Stripe not configured');
+  }
+
   const sig = req.headers['stripe-signature'] as string;
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
 
   if (!webhookSecret) {
-    console.error('Webhook secret not configured');
     return res.status(500).send('Webhook secret not configured');
   }
 
-  let event: Stripe.Event;
-
   try {
-    event = stripe.webhooks.constructEvent(req.body, sig, webhookSecret);
+    const event = stripe.webhooks.constructEvent(req.body, sig, webhookSecret);
+
+    if (event.type === 'checkout.session.completed') {
+      const session = event.data.object as any;
+      console.log('Payment successful:', session.id);
+    }
+
+    res.json({ received: true });
   } catch (err: any) {
-    console.error('❌ Webhook signature verification failed:', err.message);
+    console.error('Webhook verification failed:', err.message);
     return res.status(400).send(`Webhook Error: ${err.message}`);
   }
-
-  // 处理支付成功事件
-  if (event.type === 'checkout.session.completed') {
-    const session = event.data.object as Stripe.Checkout.Session;
-    console.log('✅ Payment successful:', session.id);
-    // 这里可以添加逻辑：更新用户的会员状态
-  }
-
-  res.json({ received: true });
 });
 
-// 健康检查端点
 app.get('/api/health', (req, res) => {
-  res.json({ 
+  res.json({
     status: 'ok',
     aiConfigured: !!volcConfig.apiKey,
     stripeConfigured: !!process.env.STRIPE_SECRET_KEY,
@@ -165,14 +140,12 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// 获取 Publishable Key
 app.get('/api/stripe/config', (req, res) => {
   res.json({
     publishableKey: process.env.STRIPE_PUBLISHABLE_KEY,
   });
 });
 
-// 使用火山方舟 AI 生成
 async function generateWithVolc(prompt: string): Promise<string> {
   const openai = new OpenAI({
     apiKey: volcConfig.apiKey,
@@ -198,7 +171,6 @@ async function generateWithVolc(prompt: string): Promise<string> {
   return completion.choices[0].message.content || '生成失败，请重试';
 }
 
-// 模拟内容生成
 function generateDemoContent(prompt: string): string {
   const zhSamples = [
     `【${prompt}产品描述】\n\n探索科技与时尚的完美融合——这款产品不仅是功能的集合，更是您生活的贴心伙伴。\n\n✨ 核心亮点：\n• 创新设计，美学与实用兼得\n• 卓越性能，流畅的使用体验\n• 贴心细节，为您的需求而设计\n• 品质保证，值得您的信赖\n\n立即了解更多，让好产品改变您的生活！`,
@@ -214,14 +186,14 @@ function generateDemoContent(prompt: string): string {
 
   const isChinese = /[\u4e00-\u9fa5]/.test(prompt);
   const samples = isChinese ? zhSamples : enSamples;
-  
+
   return samples[Math.floor(Math.random() * samples.length)];
 }
 
 if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
+  const PORT = process.env.PORT || 3001;
   app.listen(PORT, () => {
-    console.log(`🚀 Server running on port ${PORT}`);
-    console.log(`🌐 Frontend should be running on http://localhost:5173`);
+    console.log(`Server running on port ${PORT}`);
   });
 }
 
