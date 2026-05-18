@@ -27,7 +27,8 @@ export default function Pricing() {
     setError('');
 
     try {
-      const response = await fetch('http://localhost:3001/api/stripe/create-checkout-session', {
+      const apiBase = import.meta.env.VITE_API_URL || '';
+      const response = await fetch(`${apiBase}/api/stripe/create-checkout-session`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

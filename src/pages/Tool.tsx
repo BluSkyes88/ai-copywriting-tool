@@ -53,7 +53,8 @@ export default function Tool() {
     
     try {
       console.log('Frontend: 发送请求到后端...');
-      const response = await fetch('http://localhost:3001/api/generate', {
+      const apiBase = import.meta.env.VITE_API_URL || '';
+      const response = await fetch(`${apiBase}/api/generate`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

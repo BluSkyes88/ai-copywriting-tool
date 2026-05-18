@@ -12,7 +12,12 @@ const PORT = process.env.PORT || 3001;
 
 // 配置 CORS
 app.use(cors({
-  origin: ['http://localhost:5173', 'http://localhost:5174', 'http://127.0.0.1:5173'],
+  origin: [
+    'http://localhost:5173',
+    'http://localhost:5174',
+    'http://127.0.0.1:5173',
+    /\.vercel\.app$/,
+  ],
   credentials: true,
 }));
 
@@ -213,9 +218,11 @@ function generateDemoContent(prompt: string): string {
   return samples[Math.floor(Math.random() * samples.length)];
 }
 
-app.listen(PORT, () => {
-  console.log(`🚀 Server running on port ${PORT}`);
-  console.log(`🌐 Frontend should be running on http://localhost:5173`);
-});
+if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`🚀 Server running on port ${PORT}`);
+    console.log(`🌐 Frontend should be running on http://localhost:5173`);
+  });
+}
 
 export default app;
